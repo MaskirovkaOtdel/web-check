@@ -87,7 +87,10 @@ const ipToNum = (ip) => ip.split('.').reduce((num, octet) => num * 256 + Number(
 const inCidrRange = (host, entry) => {
   const [range, bits] = entry.split('/');
   if (!bits || !ipv4.test(host) || !ipv4.test(range)) return false;
-  const mask = -1 << (32 - Number(bits));
+  const prefix = Number(bits);
+  if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) return false;
+  // Shift counts are taken mod 32, so /0 needs an explicit zero mask
+  const mask = prefix === 0 ? 0 : -1 << (32 - prefix);
   return (ipToNum(host) & mask) === (ipToNum(range) & mask);
 };
 
