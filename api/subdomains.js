@@ -35,7 +35,13 @@ const hackerTarget = async (domain) => {
     timeout: SOURCE_TIMEOUT,
   });
   const body = typeof res.data === 'string' ? res.data : '';
-  if (!body || /error|api count|quota/i.test(body)) throw new Error('hackerTarget unavailable');
+  // Error responses are plain text with no result lines; a valid result set
+  // can contain hostnames like error-tracking.example.com, so only treat the
+  // body as an error when no CSV result lines are present
+  const hasResults = body.split('\n').some((line) => line.includes(','));
+  if (!body || (!hasResults && /error|api count|quota/i.test(body))) {
+    throw new Error('hackerTarget unavailable');
+  }
   return body.split('\n').map((line) => line.split(',')[0]);
 };
 
