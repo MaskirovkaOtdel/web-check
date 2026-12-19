@@ -25,8 +25,8 @@ const hasLlmsTxt = (origin) =>
   );
 
 const robotsHandler = async (url) => {
-  const { protocol, hostname } = parseTarget(url);
-  const origin = `${protocol}//${hostname.includes(':') ? `[${hostname}]` : hostname}`;
+  const { href } = parseTarget(url);
+  const origin = new URL(href).origin;
   try {
     const [res, llmsTxt] = await Promise.all([httpGet(`${origin}/robots.txt`), hasLlmsTxt(origin)]);
     const robots = parseRobotsTxt(String(res.data || ''));
