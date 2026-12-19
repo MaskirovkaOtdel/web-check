@@ -98,7 +98,9 @@ if (process.env.API_ENABLE_RATE_LIMIT === 'true') {
 }
 
 // Read and register each API function as an Express routes
-apiFiles.forEach(async (dirent) => {
+// Registration is async (dynamic imports), so keep the promises: the server
+// only starts listening once every handler is registered (see bottom)
+const handlerRegistrations = apiFiles.map(async (dirent) => {
   const routeName = dirent.name.split('.')[0];
   const route = `${API_DIR}/${routeName}`;
 
@@ -136,6 +138,8 @@ const renderPlaceholderPage = async (res, msgId, logs) => {
 
 // Create a single API endpoint to execute all lambda functions
 app.get(API_DIR, async (req, res) => {
+  // Never serve a partial result set because a handler is still registering
+  await Promise.all(handlerRegistrations);
   const results = {};
   const { url } = req.query;
   const maxExecutionTime = process.env.PUBLIC_API_TIMEOUT_LIMIT || 60000;
@@ -260,7 +264,10 @@ const printMessage = () => {
   );
 };
 
-// Create server
-app.listen(port, () => {
-  printMessage();
+// Create server, once all API handlers have finished registering
+// (otherwise early requests can hit a partial route table, or 404)
+Promise.all(handlerRegistrations).then(() => {
+  app.listen(port, () => {
+    printMessage();
+  });
 });
