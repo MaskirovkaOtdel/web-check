@@ -11,6 +11,17 @@ primary_region = 'lhr'
   min_machines_running = 0
   processes = ['app']
 
+  # Only route to machines whose handlers have finished registering
+  # (/healthz returns 503 until the app reports ready)
+  [[http_service.checks]]
+    type = 'http'
+    interval = '10s'
+    timeout = '2s'
+    grace_period = '5s'
+    method = 'GET'
+    path = '/healthz'
+    protocol = 'https'
+
 [[vm]]
   memory = '1gb'
   cpu_kind = 'shared'

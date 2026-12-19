@@ -56,10 +56,14 @@ app.use(
 // Sits above the GUI catch-all, so it still answers even when the app itself is broken
 app.get('/healthz', (req, res) => {
   res.set('Cache-Control', 'no-store'); // Stops a proxy handing a monitor a stale "ok"
-  res.status(200).json({
+  // Routes register async, so we're listening a moment before they're actually live.
+  // Surface readiness in the status code too (503 until ready), so health checks
+  // that only look at the status (Render, Fly) agree with healthcheck.js, which
+  // already reads `ready` from the body for Docker
+  const ready = Object.keys(handlers).length === apiFiles.length;
+  res.status(ready ? 200 : 503).json({
     status: 'ok',
-    // Routes register async, so we're listening a moment before they're actually live
-    ready: Object.keys(handlers).length === apiFiles.length,
+    ready,
     version,
     uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
