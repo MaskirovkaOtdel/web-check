@@ -26,18 +26,24 @@ const countPageChanges = (results) => {
 };
 
 const getAveragePageSize = (scans) => {
-  const totalSize = scans.map((scan) => parseInt(scan[3], 10)).reduce((sum, size) => sum + size, 0);
-  return Math.round(totalSize / scans.length);
+  // Rows can lack a length field; one NaN would poison the whole average
+  const sizes = scans.map((scan) => parseInt(scan[3], 10)).filter((size) => !Number.isNaN(size));
+  if (!sizes.length) return null;
+  const totalSize = sizes.reduce((sum, size) => sum + size, 0);
+  return Math.round(totalSize / sizes.length);
 };
 
 const getScanFrequency = (firstScan, lastScan, totalScans, changeCount) => {
   const formatToTwoDecimal = (num) => parseFloat(num.toFixed(2));
 
   const dayFactor = (lastScan - firstScan) / (1000 * 60 * 60 * 24);
+  // Rates over a zero-length span (or with zero changes) are undefined, not
+  // Infinity: report them as null instead of letting JSON.stringify do it
   const daysBetweenScans = formatToTwoDecimal(dayFactor / totalScans);
-  const daysBetweenChanges = formatToTwoDecimal(dayFactor / changeCount);
-  const scansPerDay = formatToTwoDecimal((totalScans - 1) / dayFactor);
-  const changesPerDay = formatToTwoDecimal(changeCount / dayFactor);
+  const daysBetweenChanges =
+    changeCount > 0 ? formatToTwoDecimal(dayFactor / changeCount) : null;
+  const scansPerDay = dayFactor > 0 ? formatToTwoDecimal((totalScans - 1) / dayFactor) : null;
+  const changesPerDay = dayFactor > 0 ? formatToTwoDecimal(changeCount / dayFactor) : null;
   return {
     daysBetweenScans,
     daysBetweenChanges,
