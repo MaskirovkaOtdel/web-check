@@ -5,6 +5,10 @@ dist
 .netlify
 .vercel
 
+# Local secrets - astro.config.mjs loads .env at build time, so an
+# un-ignored .env would leak API keys into the image build context
+.env
+
 # Git and GitHub
 .git
 .github
