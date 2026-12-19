@@ -2,7 +2,20 @@ import { bracketIPv6 } from './parse-target.js';
 import { shouldSkip } from './check-skipper.js';
 
 const normalizeUrl = (url) => {
-  const withScheme = url.startsWith('http') ? url : `https://${url}`;
+  // Match the scheme properly (case-insensitive, full scheme + ://), not a
+  // bare 'http' prefix: 'HTTP://EXAMPLE.COM' must stay as-is, a scheme-less
+  // host beginning with 'http' (httpbin.org) must gain a scheme, and a
+  // non-http(s) scheme (ftp://…) is replaced rather than nested inside https://
+  let withScheme;
+  if (/^https?:\/\//i.test(url)) {
+    withScheme = url;
+  } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
+    withScheme = `https://${url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')}`;
+  } else if (url.startsWith('//')) {
+    withScheme = `https:${url}`;
+  } else {
+    withScheme = `https://${url}`;
+  }
   return bracketIPv6(withScheme);
 };
 
