@@ -59,7 +59,7 @@ const commonMiddleware = (handler) => {
     }
 
     if (!rawUrl) {
-      return response.status(500).json({ error: 'No URL specified' });
+      return response.status(400).json({ error: 'No URL specified' });
     }
 
     try {
@@ -84,7 +84,7 @@ const commonMiddleware = (handler) => {
     }
 
     if (!rawUrl) {
-      return { statusCode: 500, body: JSON.stringify({ error: 'No URL specified' }), headers };
+      return { statusCode: 400, body: JSON.stringify({ error: 'No URL specified' }), headers };
     }
 
     try {
