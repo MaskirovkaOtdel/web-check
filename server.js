@@ -190,16 +190,20 @@ app.get(API_DIR, async (req, res) => {
   res.json(results);
 });
 
+// Is the GUI disabled? DISABLE_GUI='false' (as documented in .env.sample)
+// means the GUI stays on, so treat only other truthy values as disabled
+const guiDisabled = Boolean(process.env.DISABLE_GUI) && process.env.DISABLE_GUI !== 'false';
+
 // Skip the marketing homepage, for self-hosted users
 app.use((req, res, next) => {
-  if (req.path === '/' && process.env.BOSS_SERVER !== 'true' && !process.env.DISABLE_GUI) {
+  if (req.path === '/' && process.env.BOSS_SERVER !== 'true' && !guiDisabled) {
     return res.redirect(302, '/check');
   }
   next();
 });
 
 // Serve up the GUI - if build dir exists, and GUI feature enabled
-if (process.env.DISABLE_GUI && process.env.DISABLE_GUI !== 'false') {
+if (guiDisabled) {
   app.get('/', async (req, res) => {
     renderPlaceholderPage(res, 'disabledGui');
   });
