@@ -13,9 +13,11 @@ ENV PUPPETEER_SKIP_DOWNLOAD='true' \
 
 COPY package.json yarn.lock ./
 
-# Install deps, without changing lockfile
+# Install prod deps, failing if the lockfile would change
+# (same --frozen-lockfile guarantee the build stage below already uses;
+# --pure-lockfile would silently re-resolve against the pruned manifest)
 RUN npm pkg delete devDependencies && \
-    yarn install --pure-lockfile --network-timeout 100000 && \
+    yarn install --frozen-lockfile --network-timeout 100000 && \
     rm -rf /app/node_modules/.cache
 
 # Build stage, using the full image because we need the full toolchain
