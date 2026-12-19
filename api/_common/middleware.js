@@ -65,7 +65,15 @@ const commonMiddleware = (handler) => {
     try {
       const url = normalizeUrl(rawUrl);
       const result = await Promise.race([handler(url, request), createTimeoutPromise(TIMEOUT)]);
-      response.status(200).json(typeof result === 'object' ? result : JSON.parse(result));
+      let body = result;
+      if (typeof result !== 'object') {
+        try {
+          body = JSON.parse(result);
+        } catch {
+          body = result;
+        }
+      }
+      response.status(200).json(body);
     } catch (error) {
       const isTimeout = error.message.includes('timed-out') || response.statusCode === 504;
       const message = isTimeout ? `${error.message}\n\n${timeoutErrorMsg}` : error.message;
@@ -99,7 +107,13 @@ const commonMiddleware = (handler) => {
         headers,
       };
     } catch (error) {
-      return { statusCode: 500, body: JSON.stringify({ error: error.message }), headers };
+      const isTimeout = error.message.includes('timed-out');
+      const message = isTimeout ? `${error.message}\n\n${timeoutErrorMsg}` : error.message;
+      return {
+        statusCode: isTimeout ? 408 : 500,
+        body: JSON.stringify({ error: message }),
+        headers,
+      };
     }
   };
 
