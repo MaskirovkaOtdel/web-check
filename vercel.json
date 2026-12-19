@@ -1,9 +1,9 @@
 {
   "version": 2,
-  "routes": [
+  "rewrites": [
     {
-      "src": "/api/(.*)",
-      "dest": "/api/$1.js"
+      "source": "/api/(.*)",
+      "destination": "/api/$1.js"
     }
   ],
   "functions": {
@@ -14,10 +14,6 @@
     "api/*.js": {
       "maxDuration": 45
     }
-  },
-  "env": {
-    "PLATFORM": "vercel",
-    "CI": "false"
   },
   "build": {
     "env": {
