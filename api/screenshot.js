@@ -10,7 +10,9 @@ import { launchBrowser, openPage, closeBrowser, isBrowserMissing } from './_comm
 const log = createLogger('screenshot');
 
 // How long to wait for Chromium before killing it, in milliseconds
-const SCREENSHOT_TIMEOUT = parseInt(process.env.PUBLIC_API_TIMEOUT_LIMIT || '40000', 10);
+const parsedTimeout = parseInt(process.env.PUBLIC_API_TIMEOUT_LIMIT || '40000', 10);
+const SCREENSHOT_TIMEOUT =
+  Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 40000;
 
 // Screenshot via the system Chromium binary
 const directChromiumScreenshot = async (url) => {

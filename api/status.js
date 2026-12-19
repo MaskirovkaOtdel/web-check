@@ -4,7 +4,8 @@ import middleware from './_common/middleware.js';
 import { UA } from './_common/http.js';
 
 // How long to wait for a response before giving up, in milliseconds
-const REQUEST_TIMEOUT = parseInt(process.env.PUBLIC_API_TIMEOUT_LIMIT || '40000', 10);
+const parsedTimeout = parseInt(process.env.PUBLIC_API_TIMEOUT_LIMIT || '40000', 10);
+const REQUEST_TIMEOUT = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 40000;
 
 // Request a page on a fresh connection, noting how many ms in each step ended
 const timeRequest = (url) =>

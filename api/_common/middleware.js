@@ -6,7 +6,8 @@ const normalizeUrl = (url) => {
   return bracketIPv6(withScheme);
 };
 
-const TIMEOUT = parseInt(process.env.PUBLIC_API_TIMEOUT_LIMIT || '40000', 10);
+const parsedTimeout = parseInt(process.env.PUBLIC_API_TIMEOUT_LIMIT || '40000', 10);
+const TIMEOUT = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 40000;
 
 // If present, set CORS allowed origins for responses
 const ALLOWED_ORIGINS = process.env.API_CORS_ORIGIN || '*';
