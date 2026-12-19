@@ -1,22 +1,18 @@
-import puppeteer from 'puppeteer';
 import middleware from './_common/middleware.js';
 import { httpGet } from './_common/http.js';
+import { launchBrowser, openPage, closeBrowser } from './_common/browser.js';
+import { upstreamError } from './_common/upstream.js';
 
 const getPuppeteerCookies = async (url) => {
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
-  });
+  const browser = await launchBrowser();
 
   try {
-    const page = await browser.newPage();
-    const userAgent = (await browser.userAgent()).replace('HeadlessChrome', 'Chrome');
-    await page.setUserAgent({ userAgent });
+    const page = await openPage(browser);
     // Give the page a few seconds, then keep whatever cookies it has set by then
     await page.goto(url, { waitUntil: 'networkidle2', timeout: 3000 }).catch(() => {});
     return await browser.cookies();
   } finally {
-    await browser.close();
+    await closeBrowser(browser);
   }
 };
 
@@ -28,10 +24,7 @@ const cookieHandler = async (url) => {
     const response = await httpGet(url);
     headerCookies = response.headers['set-cookie'];
   } catch (error) {
-    if (error.response) {
-      return { error: `Request failed with status ${error.response.status}: ${error.message}` };
-    }
-    return { error: `No response received: ${error.message}` };
+    return upstreamError(error, 'Cookies fetch');
   }
 
   try {
