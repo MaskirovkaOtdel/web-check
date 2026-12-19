@@ -1,8 +1,22 @@
-version: '3.9'
 services:
   web-check:
     container_name: Web-Check
-    image: lissy93/web-check
+    image: lissy93/web-check:latest
     ports:
-      - 3000:3000
+      - "${PORT:-3000}:3000"
+    # Settings documented in .env.sample. Values are taken from your shell
+    # or an adjacent .env file (compose uses it for substitution); empty
+    # means unset, which keeps the app defaults
+    environment:
+      - PORT=3000
+      - TRUST_PROXY=${TRUST_PROXY:-}
+      - API_ENABLE_RATE_LIMIT=${API_ENABLE_RATE_LIMIT:-}
+      - DISABLE_GUI=${DISABLE_GUI:-}
+      - GOOGLE_CLOUD_API_KEY=${GOOGLE_CLOUD_API_KEY:-}
+      - SHODAN_API_KEY=${SHODAN_API_KEY:-}
+      - CLOUDMERSIVE_API_KEY=${CLOUDMERSIVE_API_KEY:-}
+      - TRANCO_USERNAME=${TRANCO_USERNAME:-}
+      - TRANCO_API_KEY=${TRANCO_API_KEY:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - CERTSPOTTER_TOKEN=${CERTSPOTTER_TOKEN:-}
     restart: unless-stopped
