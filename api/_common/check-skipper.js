@@ -109,6 +109,7 @@ const publicOnlyChecks = [
   'breaches',
   'dnssec',
   'location',
+  'mail-config',
   'quality',
   'rank',
   'shodan',
