@@ -74,11 +74,12 @@ const limits = [
 ];
 
 // Construct a message to be returned if the user has been rate-limited
-const makeLimiterResponseMsg = (retryAfter) => {
+// Takes the limiter's human-readable time frame (e.g. '10 minutes')
+const makeLimiterResponseMsg = (messageTime) => {
   const why =
     'This keeps the service running smoothly for everyone. ' +
     'You can get around these limits by running your own instance of Web Check.';
-  return `You've been rate-limited, please try again in ${retryAfter} seconds.\n${why}`;
+  return `You've been rate-limited, please try again in ${messageTime}.\n${why}`;
 };
 
 // Create rate limiters for each time frame
