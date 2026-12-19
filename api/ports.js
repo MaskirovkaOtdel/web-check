@@ -13,6 +13,8 @@ const DEFAULT_PORTS_TO_CHECK = [
  */
 const PORTS = process.env.PORTS_TO_CHECK
   ? process.env.PORTS_TO_CHECK.split(',')
+      .map((port) => parseInt(port, 10))
+      .filter((port) => !Number.isNaN(port))
   : DEFAULT_PORTS_TO_CHECK;
 
 async function checkPort(port, domain) {
