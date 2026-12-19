@@ -130,7 +130,9 @@ const detectProviders = (mxRecords) => {
   const seen = new Set();
   return mxRecords.reduce((out, { exchange }) => {
     const host = exchange.toLowerCase();
-    const match = MX_PROVIDERS.find(([endings]) => endings.some((end) => host.endsWith(end)));
+    const match = MX_PROVIDERS.find(([endings]) =>
+      endings.some((end) => host === end || host.endsWith(`.${end}`)),
+    );
     if (match && !seen.has(match[1])) {
       seen.add(match[1]);
       out.push({ provider: match[1], value: exchange });
