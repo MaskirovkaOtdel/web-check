@@ -194,6 +194,12 @@ But there are some optional environmental variables that you can set to give you
 | `CHROME_PATH`              | The path the Chromium executable (e.g. `/usr/bin/chromium`)                |
 | `DISABLE_GUI`              | Disable the GUI, and only serve the API (e.g. `false`)                     |
 | `PUBLIC_API_ENDPOINT`      | The endpoint for the API, either local or remote (e.g. `/api`)             |
+| `TRUST_PROXY`              | Set if running behind a reverse proxy: hops, `true`, or a CIDR list        |
+| `BOSS_SERVER`              | Serve the marketing homepage (only used by the official instance)          |
+| `PLATFORM`                 | Build-time: deploy target adapter - `node`, `vercel` or `netlify`          |
+| `OUTPUT`                   | Build-time: Astro output mode (e.g. `static`)                              |
+| `SITE_URL`                 | Build-time: public URL of the instance, for canonical URLs and sitemap     |
+| `BASE_URL`                 | Build-time: base path, if serving from a subdirectory (e.g. `/`)           |
 
 All values are optional.
 
