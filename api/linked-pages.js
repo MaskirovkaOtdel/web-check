@@ -17,13 +17,30 @@ const linkedPagesHandler = async (url) => {
   const internalLinksMap = new Map();
   const externalLinksMap = new Map();
 
+  // Compare origins (scheme + host + port), not string prefixes: a prefix
+  // match would class example.com.evil.io as internal to example.com, and a
+  // same-host link outside a scanned subpath as external
+  let targetOrigin = null;
+  try {
+    targetOrigin = new URL(url).origin;
+  } catch {
+    targetOrigin = null;
+  }
+
   // Get all links on the page
   $('a[href]').each((i, link) => {
     const href = $(link).attr('href');
     const absoluteUrl = urlLib.resolve(url, href);
 
+    let linkOrigin = null;
+    try {
+      linkOrigin = new URL(absoluteUrl).origin;
+    } catch {
+      linkOrigin = null;
+    }
+
     // Check if absolute / relative, append to appropriate map or increment occurrence count
-    if (absoluteUrl.startsWith(url)) {
+    if (targetOrigin && linkOrigin === targetOrigin) {
       const count = internalLinksMap.get(absoluteUrl) || 0;
       internalLinksMap.set(absoluteUrl, count + 1);
     } else if (href.startsWith('http://') || href.startsWith('https://')) {
