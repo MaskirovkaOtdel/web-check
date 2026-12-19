@@ -16,7 +16,7 @@ const toBreach = (b) => ({
   date: b.BreachDate,
   accounts: b.PwnCount,
   exposed: b.DataClasses,
-  description: b.Description.replace(/<[^>]*>/g, ''),
+  description: (b.Description || '').replace(/<[^>]*>/g, ''),
   verified: b.IsVerified,
 });
 

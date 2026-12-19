@@ -13,7 +13,12 @@ const linkedPagesHandler = async (url) => {
   }
   if (isBotCheck(response)) return BOT_CHECK_ERROR;
   const html = response.data;
-  const $ = cheerio.load(html);
+  let $;
+  try {
+    $ = cheerio.load(html);
+  } catch (error) {
+    return upstreamError(error, 'Linked pages parse');
+  }
   const internalLinksMap = new Map();
   const externalLinksMap = new Map();
 
