@@ -37,6 +37,9 @@ const timeoutErrorMsg =
   'in order to keep running costs affordable, so that Web Check can ' +
   'remain freely available for everyone.';
 
+// Handlers (or libraries they call) can throw non-Error values; get a message either way
+const errorMessage = (error) => (error instanceof Error ? error.message : String(error));
+
 // A middleware function used by all API routes on all platforms
 const commonMiddleware = (handler) => {
   // Create a timeout promise, to throw an error if a request takes too long
@@ -67,8 +70,9 @@ const commonMiddleware = (handler) => {
       const result = await Promise.race([handler(url, request), createTimeoutPromise(TIMEOUT)]);
       response.status(200).json(typeof result === 'object' ? result : JSON.parse(result));
     } catch (error) {
-      const isTimeout = error.message.includes('timed-out') || response.statusCode === 504;
-      const message = isTimeout ? `${error.message}\n\n${timeoutErrorMsg}` : error.message;
+      const rawMessage = errorMessage(error);
+      const isTimeout = rawMessage.includes('timed-out') || response.statusCode === 504;
+      const message = isTimeout ? `${rawMessage}\n\n${timeoutErrorMsg}` : rawMessage;
       response.status(isTimeout ? 408 : 500).json({ error: message });
     }
   };
@@ -99,7 +103,7 @@ const commonMiddleware = (handler) => {
         headers,
       };
     } catch (error) {
-      return { statusCode: 500, body: JSON.stringify({ error: error.message }), headers };
+      return { statusCode: 500, body: JSON.stringify({ error: errorMessage(error) }), headers };
     }
   };
 
