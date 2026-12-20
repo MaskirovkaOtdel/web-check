@@ -42,13 +42,19 @@ const securityTxtHandler = async (urlParam) => {
   }
   url.pathname = '';
 
+  let firstError;
   for (const path of SECURITY_TXT_PATHS) {
     const isStandard = path === SECURITY_TXT_PATHS[0];
     let res;
     try {
       res = await fetchSecurityTxt(url, path);
     } catch (error) {
-      return isStandard ? upstreamError(error, 'security.txt check') : { isPresent: false };
+      // A failed fetch at the standard path must not skip the legacy fallback
+      if (isStandard) {
+        firstError = error;
+        continue;
+      }
+      return { isPresent: false };
     }
     if (isStandard && isBotCheck(res)) return BOT_CHECK_ERROR;
     const result = res.status === 200 && typeof res.data === 'string' ? res.data : null;
@@ -64,6 +70,7 @@ const securityTxtHandler = async (urlParam) => {
     }
   }
 
+  if (firstError) return upstreamError(firstError, 'security.txt check');
   return { isPresent: false };
 };
 
