@@ -1277,6 +1277,63 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /location:
+    get:
+      summary: Retrieve the geographic location of the server hosting a website
+      tags:
+        - Server Info
+      parameters:
+        - name: url
+          in: query
+          required: true
+          description: The URL of the website to analyze
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ip:
+                    type: string
+                    description: The IP address that was located
+                  city:
+                    type: string
+                    description: The city the IP is located in
+                  region:
+                    type: string
+                    description: The region the IP is located in
+                  country_name:
+                    type: string
+                    description: The country the IP is located in
+                  country_code:
+                    type: string
+                    description: The ISO country code of the location
+                  latitude:
+                    type: number
+                    description: The latitude of the location
+                  longitude:
+                    type: number
+                    description: The longitude of the location
+                  org:
+                    type: string
+                    description: The organisation operating the IP
+                  timezone:
+                    type: string
+                    description: The timezone of the location
+        '204':
+          $ref: '#/components/responses/Skipped'
+        '500':
+          $ref: '#/components/responses/Error'
+        '400':
+          $ref: '#/components/responses/MissingParam'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /mail-config:
     get:
       summary: Retrieve mail configuration data
@@ -1522,12 +1579,6 @@ paths:
           in: query
           required: true
           description: The URL of the website to analyze
-          schema:
-            type: string
-        - name: apiKey
-          in: query
-          required: true
-          description: The API key for accessing Google PageSpeed Insights
           schema:
             type: string
       responses:
@@ -1941,6 +1992,48 @@ paths:
                               example: 1.00
     description: |
       Note: The structure might need changing to show pages below each user-agent.
+        '204':
+          $ref: '#/components/responses/Skipped'
+        '500':
+          $ref: '#/components/responses/Error'
+        '400':
+          $ref: '#/components/responses/MissingParam'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /shodan:
+    get:
+      summary: Retrieve Shodan host data for a target
+      tags:
+        - Security
+      parameters:
+        - name: url
+          in: query
+          required: true
+          description: The URL of the website to analyze
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ip_str:
+                    type: string
+                    description: The IP address Shodan holds data for
+                  ports:
+                    type: array
+                    description: The open ports Shodan has observed
+                  hostnames:
+                    type: array
+                    description: The hostnames Shodan has observed
+                  org:
+                    type: string
+                    description: The organisation operating the host
         '204':
           $ref: '#/components/responses/Skipped'
         '500':
@@ -2669,6 +2762,51 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /subdomains:
+    get:
+      summary: Enumerate subdomains of a domain from Certificate Transparency logs
+      tags:
+        - Server Info
+      parameters:
+        - name: url
+          in: query
+          required: true
+          description: The URL of the website to analyze
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                    description: The registrable domain that was enumerated
+                  count:
+                    type: integer
+                    description: The number of subdomains found
+                  truncated:
+                    type: boolean
+                    description: Whether the list was truncated at the result cap
+                  subdomains:
+                    type: array
+                    description: The subdomains found
+                  source:
+                    type: string
+                    description: The Certificate Transparency source that answered
+        '204':
+          $ref: '#/components/responses/Skipped'
+        '500':
+          $ref: '#/components/responses/Error'
+        '400':
+          $ref: '#/components/responses/MissingParam'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /tech-stack:
     get:
       summary: Retrieve technology stack data
@@ -2808,17 +2946,16 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
-  /tls:
+  /tls-connection:
     get:
-      summary: Retrieve TLS information for a target
+      summary: Retrieve the negotiated TLS connection details for a target
       tags:
         - Security
-        - Server Info
       parameters:
-        - name: target
+        - name: url
           in: query
           required: true
-          description: The target domain to fetch TLS information about
+          description: The URL of the website to analyze
           schema:
             type: string
       responses:
@@ -2829,308 +2966,54 @@ paths:
               schema:
                 type: object
                 properties:
-                  id:
-                    type: integer
-                    description: The ID of the TLS scan
-                    example: 57369181
-                  timestamp:
+                  protocol:
                     type: string
-                    format: date-time
-                    description: Timestamp of the scan
-                    example: '2024-05-18T13:52:49.230114Z'
-                  target:
-                    type: string
-                    description: Target domain of the TLS scan
-                    example: 'duck.com'
-                  replay:
-                    type: integer
-                    description: Replay value
-                    example: -1
-                  has_tls:
-                    type: boolean
-                    description: Indicates if TLS is present
-                    example: true
-                  cert_id:
-                    type: integer
-                    description: Certificate ID
-                    example: 189148642
-                  trust_id:
-                    type: integer
-                    description: Trust ID
-                    example: 343378161
-                  is_valid:
-                    type: boolean
-                    description: Indicates if the TLS certificate is valid
-                    example: true
-                  completion_perc:
-                    type: integer
-                    description: Completion percentage of the scan
-                    example: 100
-                  connection_info:
-                    type: object
-                    description: Connection information of the TLS scan
-                    properties:
-                      scanIP:
-                        type: string
-                        description: Scan IP address
-                        example: '52.250.42.157'
-                      serverside:
-                        type: boolean
-                        description: Indicates if the scan is server-side
-                        example: true
-                      ciphersuite:
-                        type: array
-                        description: List of cipher suites used
-                        items:
-                          type: object
-                          properties:
-                            cipher:
-                              type: string
-                              description: Name of the cipher suite
-                              example: 'ECDHE-RSA-AES128-GCM-SHA256'
-                            code:
-                              type: integer
-                              description: Cipher code
-                              example: 49199
-                            protocols:
-                              type: array
-                              description: Supported protocols
-                              items:
-                                type: string
-                                example: 'TLSv1.2'
-                            pubkey:
-                              type: integer
-                              description: Public key length
-                              example: 2048
-                            sigalg:
-                              type: string
-                              description: Signature algorithm
-                              example: 'sha256WithRSAEncryption'
-                            ticket_hint:
-                              type: string
-                              description: Ticket hint
-                              example: '1200'
-                            ocsp_stapling:
-                              type: boolean
-                              description: Indicates if OCSP stapling is enabled
-                              example: false
-                            pfs:
-                              type: string
-                              description: Perfect forward secrecy information
-                              example: 'ECDH,P-256,256bits'
-                            curves:
-                              type: array
-                              description: Supported curves
-                              items:
-                                type: string
-                                example: 'prime256v1'
-                            curvesFallback:
-                              type: boolean
-                              description: Indicates if curve fallback is used
-                              example: false
-                  analysis:
+                    description: The negotiated TLS protocol version
+                  versions:
                     type: array
-                    description: Analysis results
-                    items:
-                      type: object
-                      properties:
-                        id:
-                          type: integer
-                          description: Analyzer ID
-                          example: 157573176
-                        analyzer:
-                          type: string
-                          description: Analyzer name
-                          example: 'awsCertlint'
-                        result:
-                          type: object
-                          description: Analyzer result
-                          properties:
-                            bugs:
-                              type: array
-                              nullable: true
-                              description: List of bugs found
-                              items:
-                                type: string
-                            errors:
-                              type: array
-                              nullable: true
-                              description: List of errors found
-                              items:
-                                type: string
-                            notices:
-                              type: array
-                              nullable: true
-                              description: List of notices found
-                              items:
-                                type: string
-                            warnings:
-                              type: array
-                              nullable: true
-                              description: List of warnings found
-                              items:
-                                type: string
-                            fatalErrors:
-                              type: array
-                              nullable: true
-                              description: List of fatal errors found
-                              items:
-                                type: string
-                            informational:
-                              type: array
-                              nullable: true
-                              description: List of informational messages
-                              items:
-                                type: string
-                            host:
-                              type: string
-                              description: Host information
-                              example: ''
-                            issue:
-                              type: array
-                              nullable: true
-                              description: List of issues found
-                              items:
-                                type: string
-                            has_caa:
-                              type: boolean
-                              description: Indicates if CAA is present
-                              example: false
-                            issuewild:
-                              type: array
-                              nullable: true
-                              description: List of wildcard issues found
-                              items:
-                                type: string
-                            revoked:
-                              type: boolean
-                              description: Indicates if the certificate is revoked
-                              example: false
-                            RevocationTime:
-                              type: string
-                              format: date-time
-                              description: Time of revocation
-                              example: '0001-01-01T00:00:00Z'
-                            level:
-                              type: string
-                              description: Mozilla evaluation level
-                              example: 'intermediate'
-                            failures:
-                              type: object
-                              description: List of failures
-                              properties:
-                                bad:
-                                  type: array
-                                  nullable: true
-                                  description: List of bad failures
-                                  items:
-                                    type: string
-                                old:
-                                  type: array
-                                  nullable: true
-                                  description: List of old failures
-                                  items:
-                                    type: string
-                                  example:
-                                    [
-                                      'sha256WithRSAEncryption is not an old certificate signature, use sha1WithRSAEncryption',
-                                      'consider adding ciphers ECDHE-ECDSA-CHACHA20-POLY1305, ECDHE-RSA-CHACHA20-POLY1305, ECDHE-ECDSA-AES128-GCM-SHA256, ECDHE-ECDSA-AES256-GCM-SHA384, DHE-RSA-AES128-GCM-SHA256, DHE-DSS-AES128-GCM-SHA256, DHE-DSS-AES256-GCM-SHA384, DHE-RSA-AES256-GCM-SHA384, ECDHE-ECDSA-AES128-SHA256, ECDHE-ECDSA-AES128-SHA, ECDHE-ECDSA-AES256-SHA384, ECDHE-ECDSA-AES256-SHA, DHE-RSA-AES128-SHA256, DHE-RSA-AES128-SHA, DHE-DSS-AES128-SHA256, DHE-RSA-AES256-SHA256, DHE-DSS-AES256-SHA, DHE-RSA-AES256-SHA, ECDHE-RSA-DES-CBC3-SHA, ECDHE-ECDSA-DES-CBC3-SHA, EDH-RSA-DES-CBC3-SHA, DHE-DSS-AES256-SHA256, DHE-DSS-AES128-SHA, DES-CBC3-SHA, DHE-RSA-CHACHA20-POLY1305, ECDHE-RSA-CAMELLIA256-SHA384, ECDHE-ECDSA-CAMELLIA256-SHA384, DHE-RSA-CAMELLIA256-SHA256, DHE-DSS-CAMELLIA256-SHA256, DHE-RSA-CAMELLIA256-SHA, DHE-DSS-CAMELLIA256-SHA, CAMELLIA256-SHA256, CAMELLIA256-SHA, ECDHE-RSA-CAMELLIA128-SHA256, ECDHE-ECDSA-CAMELLIA128-SHA256, DHE-RSA-CAMELLIA128-SHA256, DHE-DSS-CAMELLIA128-SHA256, DHE-RSA-CAMELLIA128-SHA, DHE-DSS-CAMELLIA128-SHA, CAMELLIA128-SHA256, CAMELLIA128-SHA, DHE-RSA-SEED-SHA, DHE-DSS-SEED-SHA, SEED-SHA',
-                                      'add protocols TLSv1.1, TLSv1, SSLv3',
-                                      'consider enabling OCSP stapling',
-                                      'add cipher DES-CBC3-SHA for backward compatibility',
-                                    ]
-                                modern:
-                                  type: array
-                                  nullable: true
-                                  description: List of modern failures
-                                  items:
-                                    type: string
-                                  example:
-                                    [
-                                      'remove ciphersuites ECDHE-RSA-AES128-SHA, AES128-GCM-SHA256, AES128-SHA256, AES128-SHA, ECDHE-RSA-AES256-SHA, AES256-GCM-SHA384, AES256-SHA256, AES256-SHA',
-                                      'consider adding ciphers ECDHE-ECDSA-AES256-GCM-SHA384, ECDHE-ECDSA-CHACHA20-POLY1305, ECDHE-RSA-CHACHA20-POLY1305, ECDHE-ECDSA-AES128-GCM-SHA256, ECDHE-ECDSA-AES256-SHA384, ECDHE-ECDSA-AES128-SHA256',
-                                      'consider enabling OCSP stapling',
-                                      'use a certificate of type ecdsa, not RSA',
-                                    ]
-                                intermediate:
-                                  type: array
-                                  nullable: true
-                                  description: List of intermediate failures
-                                  items:
-                                    type: string
-                                  example:
-                                    [
-                                      'consider adding ciphers ECDHE-ECDSA-CHACHA20-POLY1305, ECDHE-RSA-CHACHA20-POLY1305, ECDHE-ECDSA-AES128-GCM-SHA256, ECDHE-ECDSA-AES256-GCM-SHA384, DHE-RSA-AES128-GCM-SHA256, DHE-RSA-AES256-GCM-SHA384, ECDHE-ECDSA-AES128-SHA256, ECDHE-ECDSA-AES128-SHA, ECDHE-ECDSA-AES256-SHA384, ECDHE-ECDSA-AES256-SHA, DHE-RSA-AES128-SHA256, DHE-RSA-AES128-SHA, DHE-RSA-AES256-SHA256, DHE-RSA-AES256-SHA, ECDHE-ECDSA-DES-CBC3-SHA, ECDHE-RSA-DES-CBC3-SHA, EDH-RSA-DES-CBC3-SHA, DES-CBC3-SHA',
-                                      'add protocols TLSv1.1, TLSv1',
-                                      'consider enabling OCSP stapling',
-                                      'increase priority of ECDHE-RSA-AES256-GCM-SHA384 over AES128-SHA',
-                                      'fix ciphersuite ordering, use recommended intermediate ciphersuite',
-                                    ]
-                        grade:
-                          type: integer
-                          description: Mozilla grading worker grade
-                          example: 93
-                        lettergrade:
-                          type: string
-                          description: Mozilla grading worker letter grade
-                          example: 'A'
-                        rank:
-                          type: integer
-                          description: Rank of the target domain
-                          example: 2147483647
-                        domain:
-                          type: string
-                          description: Domain name
-                          example: 'duck.com'
-                        alexa_rank:
-                          type: integer
-                          description: Alexa rank of the domain
-                          example: 2147483647
-                        cisco_rank:
-                          type: integer
-                          description: Cisco rank of the domain
-                          example: 2147483647
-                        alexa_domain:
-                          type: string
-                          description: Alexa domain name
-                          example: 'duck.com'
-                        cisco_domain:
-                          type: string
-                          description: Cisco domain name
-                          example: 'duck.com'
-                        reasons:
-                          type: array
-                          description: List of reasons for distrust
-                          items:
-                            type: string
-                          example:
-                            [
-                              'path uses a blacklisted cert: C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 2006 VeriSign, Inc. - For authorized use only, CN=VeriSign Class 3 Public Primary Certification Authority - G5 (id=123)',
-                              'whitelisted intermediate C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 (id=187368699) override blacklisting of 123',
-                              'path uses a blacklisted cert: C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 2006 VeriSign, Inc. - For authorized use only, CN=VeriSign Class 3 Public Primary Certification Authority - G5 (id=188669208)',
-                              'whitelisted intermediate C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 (id=187368699) override blacklisting of 188669208',
-                              'path uses a root not trusted by Mozilla: C=IE, O=Baltimore, OU=CyberTrust, CN=Baltimore CyberTrust Root (id=16)',
-                              'whitelisted intermediate C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 (id=189284449) override blacklisting of 34174538',
-                              'whitelisted intermediate C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 (id=189094508) override blacklisting of 34174538',
-                              'path uses a blacklisted cert: C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 2008 VeriSign, Inc. - For authorized use only, CN=VeriSign Universal Root Certification Authority (id=124)',
-                              'whitelisted intermediate C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 (id=188535492) override blacklisting of 124',
-                            ]
-                        isDistrusted:
-                          type: boolean
-                          description: Indicates if the certificate is distrusted
-                          example: false
-                  ack:
+                    description: The TLS versions the server accepts
+                  authorized:
                     type: boolean
-                    description: Acknowledgment flag
-                    example: true
-                  attempts:
-                    type: integer
-                    description: Number of attempts
-                    example: 1
-                  analysis_params:
-                    type: object
-                    description: Parameters used for the analysis
-                    example: {}
+                    description: Whether the certificate chain verified
+        '204':
+          $ref: '#/components/responses/Skipped'
+        '500':
+          $ref: '#/components/responses/Error'
+        '400':
+          $ref: '#/components/responses/MissingParam'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /tls-labs:
+    get:
+      summary: Retrieve the SSL Labs assessment for a target
+      tags:
+        - Security
+      parameters:
+        - name: url
+          in: query
+          required: true
+          description: The URL of the website to analyze
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  host:
+                    type: string
+                    description: The host that was assessed
+                  status:
+                    type: string
+                    description: The SSL Labs assessment status
+                  endpoints:
+                    type: array
+                    description: The assessed endpoints
         '204':
           $ref: '#/components/responses/Skipped'
         '500':
@@ -3147,7 +3030,7 @@ paths:
       tags:
         - Server Info
       parameters:
-        - name: urlString
+        - name: url
           in: query
           required: true
           description: The URL to trace the route to
@@ -3277,10 +3160,10 @@ paths:
       tags:
         - Server Info
       parameters:
-        - name: domain
+        - name: url
           in: query
           required: true
-          description: The domain to retrieve TXT records for
+          description: The URL to retrieve TXT records for
           schema:
             type: string
       responses:
