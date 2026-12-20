@@ -38,7 +38,7 @@ const dnsHandler = async (url) => {
     );
     return { domain, zone, dns: servers };
   } catch (error) {
-    return upstreamError(error, 'DNS server lookup');
+    return upstreamError(error, `DNS server lookup for ${domain}`);
   }
 };
 
