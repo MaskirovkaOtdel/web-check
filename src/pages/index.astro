@@ -10,11 +10,14 @@ import Settings from '@components/settings/Settings.astro';
 const isBossServer = import.meta.env.BOSS_SERVER === 'true';
 
 const disableEverything = import.meta.env.VITE_DISABLE_EVERYTHING === true;
+
+// Where the site is served from, like /docs, or empty at the domain root
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout>
   <Fragment slot="head">
-    {!isBossServer && <meta http-equiv="refresh" content="0; url=/check" />}
+    {!isBossServer && <meta http-equiv="refresh" content={`0; url=${base}/check`} />}
   </Fragment>
   {disableEverything && <TempDisabled />}
   <main>

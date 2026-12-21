@@ -1,10 +1,13 @@
 ---
 import Logo from '@components/molecules/Logo.astro';
+
+// Where the site is served from, like /docs, or empty at the domain root
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <nav class="navbar">
   <div class="nav-left">
-    <a href="/" class="logo-link" aria-label="Home">
+    <a href={`${base}/`} class="logo-link" aria-label="Home">
       <Logo />
       <h2 class="site-title">
         <span class="first">Web</span>
@@ -15,16 +18,16 @@ import Logo from '@components/molecules/Logo.astro';
   </div>
   <div class="nav-right">
     <slot>
-      <a href="/check" class="nav-link">
+      <a href={`${base}/check`} class="nav-link">
         Check
       </a>
-      <a href="/checks" class="nav-link">
+      <a href={`${base}/checks`} class="nav-link">
         Docs
       </a>
-      <a href="/web-check-api" class="nav-link">
+      <a href={`${base}/web-check-api`} class="nav-link">
         API
       </a>
-      <a href="/account" class="nav-link">
+      <a href={`${base}/account`} class="nav-link">
         Login
       </a>
     </slot>

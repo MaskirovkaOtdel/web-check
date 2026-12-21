@@ -12,9 +12,12 @@ interface Props {
 }
 
 const { tool, label, buttonLabel = 'Analyze', showCategories = false } = Astro.props;
+
+// Where the site is served from, like /docs, or empty at the domain root
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<form class="scan-form" action="/check" autocomplete="off" data-tool={tool}>
+<form class="scan-form" action={`${base}/check`} autocomplete="off" data-tool={tool} data-base={base}>
   <label for="url-input">{label}</label>
   <div class="controls">
     <AnimatedInput />
@@ -54,7 +57,7 @@ const { tool, label, buttonLabel = 'Analyze', showCategories = false } = Astro.p
     const target = normalizeAddress(input?.value);
     if (!target) return;
     const tool = (event.submitter as HTMLButtonElement | null)?.value || form.dataset.tool;
-    window.location.href = `/${tool || 'check'}/${target}`;
+    window.location.href = `${form.dataset.base ?? ''}/${tool || 'check'}/${target}`;
   };
 
   document.addEventListener('astro:page-load', () => {

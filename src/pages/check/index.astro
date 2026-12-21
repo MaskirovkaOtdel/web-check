@@ -12,13 +12,16 @@ import { checks, checkIds, isCheck } from '@/data/checks';
 
 export const prerender = false;
 
+// Where the site is served from, like /docs, or empty at the domain root
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const { searchParams } = new URL(Astro.request.url);
 
 // Forward ?url= links, and their optional ?tool=, to the matching results page
 const searchUrl = normalizeAddress(searchParams.get('url') || '');
 const searchTool = searchParams.get('tool') || '';
 const toolPath = isCategory(searchTool) || isCheck(searchTool) ? searchTool : 'check';
-const redirectPath = searchUrl && `/${toolPath}/${searchUrl}`;
+const redirectPath = searchUrl && `${base}/${toolPath}/${searchUrl}`;
 
 if (redirectPath) return Astro.redirect(redirectPath);
 ---
@@ -42,7 +45,7 @@ if (redirectPath) return Astro.redirect(redirectPath);
       <ul>
         {checkIds.map((id) => (
           <li>
-            <a href={`/${id}`}>{checks[id].title}</a>
+            <a href={`${base}/${id}`}>{checks[id].title}</a>
           </li>
         ))}
       </ul>

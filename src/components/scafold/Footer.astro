@@ -9,13 +9,16 @@ interface Props {
 
 const { miniView = false } = Astro.props;
 
+// Where the site is served from, like /docs, or empty at the domain root
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const repo = 'github.com/lissy93/web-check';
 const github = `https://${repo}`;
 
 const licenseText = 'MIT';
 const licenseLink = `${github}/blob/master/LICENSE`;
 
-const aboutLink = '/about';
+const aboutLink = `${base}/about`;
 const projectName = 'Web Check';
 
 const authorName = 'Alicia Sykes';
@@ -25,15 +28,15 @@ const currentYear = new Date().getFullYear();
 const linkGroups = [
   {
     title: 'Tools',
-    links: categoryIds.map((id) => ({ label: toolName(id), href: `/${id}` })),
+    links: categoryIds.map((id) => ({ label: toolName(id), href: `${base}/${id}` })),
   },
   {
     title: 'Docs',
     links: [
-      { label: `All ${checkIds.length} checks`, href: '/checks' },
-      { label: 'Glossary', href: '/glossary' },
-      { label: 'Self-hosting', href: '/self-hosted-setup' },
-      { label: 'API', href: '/web-check-api' },
+      { label: `All ${checkIds.length} checks`, href: `${base}/checks` },
+      { label: 'Glossary', href: `${base}/glossary` },
+      { label: 'Self-hosting', href: `${base}/self-hosted-setup` },
+      { label: 'API', href: `${base}/web-check-api` },
     ],
   },
   {
@@ -52,7 +55,7 @@ const linkGroups = [
   {!miniView && (
     <div class="links">
       <div class="intro">
-        <a href="/">
+        <a href={`${base}/`}>
           <Logo />
           {projectName}
         </a>

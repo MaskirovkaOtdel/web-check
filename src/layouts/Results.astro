@@ -15,6 +15,9 @@ interface Props {
 
 const { target, tool, ...page } = Astro.props;
 
+// Where the site is served from, like /docs, or empty at the domain root
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 // Scanned site for the header, when the path holds a single address
 const site = target?.includes('/') ? undefined : target?.replace(/^www\./, '');
 ---
@@ -22,7 +25,7 @@ const site = target?.includes('/') ? undefined : target?.replace(/^www\./, '');
 <PageLayout {...page}>
   <link
     slot="head"
-    href="/fonts/PTMono-Regular.woff2"
+    href={`${base}/fonts/PTMono-Regular.woff2`}
     as="font"
     rel="preload"
     type="font/woff2"
