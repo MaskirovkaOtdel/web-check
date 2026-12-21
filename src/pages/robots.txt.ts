@@ -13,6 +13,6 @@ const scanPaths = ['check', ...categoryIds, ...checkIds].flatMap((tool) => [
 
 export const GET: APIRoute = ({ site }) => {
   const sitemap = new URL(`${base}/sitemap-index.xml`, site);
-  const lines = ['User-agent: *', ...scanPaths, 'Disallow: /api', '', `Sitemap: ${sitemap}`];
+  const lines = ['User-agent: *', ...scanPaths, `Disallow: ${base}/api`, '', `Sitemap: ${sitemap}`];
   return new Response(`${lines.join('\n')}\n`);
 };
