@@ -25,6 +25,13 @@ const socialPresence: Analyzer = (d) => {
       detail: `${unconfirmed.map(label).join(', ')} does not link back to this site`,
     });
   }
+  if (unchecked.length) {
+    findings.push({
+      severity: 'info',
+      title: `Social accounts could not be checked: ${unchecked.length}`,
+      detail: `${unchecked.map(label).join(', ')} could not be verified, as the lookup failed`,
+    });
+  }
   if (!findings.length && confirmed.length && !unchecked.length) {
     findings.push({ severity: 'pass', title: 'Social accounts link back to this site' });
   }
