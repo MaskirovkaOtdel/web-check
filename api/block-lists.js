@@ -55,7 +55,7 @@ const blockListHandler = async (url) => {
       };
     }),
   );
-  return { blocklists: results };
+  return { blocklists: results, refResolved };
 };
 
 export const handler = middleware(blockListHandler);
