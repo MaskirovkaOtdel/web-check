@@ -35,7 +35,7 @@ RUN yarn install --frozen-lockfile --network-timeout 100000 && \
 
 COPY . .
 
-RUN yarn build --production
+RUN yarn build
 
 # Slim's fine from here, there's nothing left to compile
 FROM node:${NODE_VERSION}-${DEBIAN_VERSION}-slim AS final
