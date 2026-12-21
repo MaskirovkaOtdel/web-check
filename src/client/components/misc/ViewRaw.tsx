@@ -66,10 +66,15 @@ const ViewRaw = (props: { everything: { id: string; result: any }[] }) => {
     });
     if (!response.ok) {
       setError(`HTTP error! status: ${response.status}`);
-    } else {
-      setError(null);
+      return;
     }
-    await response.json().then((data) => setResultUrl(data.location));
+    setError(null);
+    try {
+      const data = await response.json();
+      setResultUrl(data.location);
+    } catch {
+      setError('Failed to parse the response from the results service');
+    }
   };
 
   const handleDownload = () => {
