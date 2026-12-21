@@ -35,7 +35,29 @@ const threats: Analyzer = (d) => {
       detail: `Last seen ${d.netApi.last_seen}`,
     });
   }
-  if (!out.length) out.push({ severity: 'pass', title: 'No threat feed matches' });
+  if (!out.length) {
+    // A clean pass is only honest if every feed actually ran; sources that
+    // errored or were skipped (e.g. no API key configured) never checked
+    const feeds: Array<[string, any]> = [
+      ['Google Safe Browsing', d.safeBrowsing],
+      ['URLhaus', d.urlHaus],
+      ['PhishTank', d.phishTank],
+      ['Cloudmersive', d.cloudmersive],
+      ['NetAPI', d.netApi],
+    ];
+    const unchecked = feeds
+      .filter(([, source]) => source?.error || source?.skipped)
+      .map(([name]) => name);
+    if (unchecked.length) {
+      out.push({
+        severity: 'info',
+        title: 'Some threat feeds could not be checked',
+        detail: `No matches on the feeds that ran, but ${unchecked.join(', ')} returned no data`,
+      });
+    } else {
+      out.push({ severity: 'pass', title: 'No threat feed matches' });
+    }
+  }
   return out;
 };
 
