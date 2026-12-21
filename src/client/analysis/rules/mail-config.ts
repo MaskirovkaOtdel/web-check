@@ -99,6 +99,10 @@ export const checkDmarc = (d: MailData): Result => {
   const policy = tags[tag]?.toLowerCase();
   const from = d.dmarcDomain ? ` (from ${d.dmarcDomain})` : '';
   const percent = tags.pct ? Number(tags.pct) : 100;
+  // pct must be an integer 0-100 (RFC 7489); NaN or out-of-range values
+  // would otherwise slip past the percent < 100 check below
+  const pctValid =
+    tags.pct === undefined || (Number.isInteger(percent) && percent >= 0 && percent <= 100);
   if (!enforced(policy)) {
     const next = `set ${tag}=quarantine or ${tag}=reject`;
     return {
@@ -107,6 +111,13 @@ export const checkDmarc = (d: MailData): Result => {
       detail: tags.rua
         ? `Mail that fails DMARC is still delivered. Once reports show your own mail passing, ${next}`
         : `Mail that fails DMARC is still delivered, and no reports are sent. Add rua=mailto:<address> to get reports, then ${next}`,
+    };
+  }
+  if (!pctValid) {
+    return {
+      severity: 'warning',
+      title: `DMARC pct value is invalid (${tags.pct})${from}`,
+      detail: 'pct must be an integer between 0 and 100. Fix it, or remove pct so the policy applies to all failing mail',
     };
   }
   if (percent < 100) {
