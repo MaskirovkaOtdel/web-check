@@ -19,7 +19,6 @@ jobs:
   label:
     name: 🏷️ Apply Category Label
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Determine and Apply Label
         uses: actions/github-script@v9
