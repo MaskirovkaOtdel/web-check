@@ -46,7 +46,7 @@ const reducer = (s: JobsState, a: Action): JobsState => {
     case 'skipped':
       return setMany(s, a.cardIds, { state: 'skipped', error: a.reason });
     case 'force':
-      return { ...s, [a.cardId]: { ...s[a.cardId], state: a.state } };
+      return { ...s, [a.cardId]: { ...s[a.cardId], state: a.state, error: undefined } };
   }
 };
 
