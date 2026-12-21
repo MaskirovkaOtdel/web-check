@@ -16,7 +16,11 @@ export const checkHops = (chain: string[]): Result | null => {
 // Whether a chain that starts on HTTP ends up on HTTPS, or null when it starts on HTTPS
 export const checkHttps = (chain: string[]): Result | null => {
   if (!/^http:\/\//i.test(chain[0])) return null;
-  if (/^https:\/\//i.test(chain[chain.length - 1])) {
+  // Location headers are often relative (e.g. /home), so judge by the last
+  // absolute URL in the chain rather than the raw final entry
+  const lastAbsolute = [...chain].reverse().find((u) => /^https?:\/\//i.test(u));
+  if (!lastAbsolute || lastAbsolute === chain[0]) return null;
+  if (/^https:\/\//i.test(lastAbsolute)) {
     return { severity: 'pass', title: 'HTTP requests are redirected to HTTPS' };
   }
   return {
