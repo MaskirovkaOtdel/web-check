@@ -227,6 +227,7 @@ export const jobs: JobSpec[] = [
   },
   {
     id: 'tls-labs',
+    noClientTimeout: true,
     expectedAddressTypes: [...URL_ONLY],
     cards: [
       card('tls-security-audit', TlsSecurityAuditCard),
