@@ -218,7 +218,11 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
   // Single client-side budget for stuck jobs, resets on new input
   useEffect(() => {
     if (!address || addressType === 'empt' || addressType === 'err') return;
-    const budget = parseInt((import.meta.env.PUBLIC_API_TIMEOUT_LIMIT as string) || '45000', 10);
+    const parsedBudget = parseInt(
+      (import.meta.env.PUBLIC_API_TIMEOUT_LIMIT as string) || '45000',
+      10,
+    );
+    const budget = Number.isFinite(parsedBudget) && parsedBudget > 0 ? parsedBudget : 45000;
     const timer = setTimeout(() => {
       const stuck = Object.entries(stateRef.current)
         .filter(([id, e]) => {
