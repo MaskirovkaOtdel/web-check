@@ -61,7 +61,9 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
   const [state, dispatch] = useReducer(reducer, jobs, initialState);
   const [ipAddress, setIpAddress] = useState<string | undefined>();
   const [ipLookupError, setIpLookupError] = useState<string | undefined>();
-  const startTime = useRef(Date.now()).current;
+  const startTime = useRef(Date.now());
+  // Bumped by retry() so the budget effect re-arms a fresh timer
+  const [generation, setGeneration] = useState(0);
   const controllers = useRef<Record<string, AbortController>>({});
   const fired = useRef<Set<string>>(new Set());
   const stateRef = useRef(state);
@@ -95,7 +97,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
         .fetcher(ctx)
         .then((raw: any) => {
           if (controller.signal.aborted) return;
-          const timeTaken = Date.now() - startTime;
+          const timeTaken = Date.now() - startTime.current;
           if (job.id === 'get-ip') {
             if (typeof raw === 'string') {
               setIpAddress(raw);
@@ -121,7 +123,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
         })
         .catch((err: any) => {
           if (controller.signal.aborted || err?.name === 'AbortError') return;
-          const timeTaken = Date.now() - startTime;
+          const timeTaken = Date.now() - startTime.current;
           const message = err?.message || 'Unknown error';
           if (job.id === 'get-ip') {
             skipIpJobs(noIpMsg);
@@ -132,7 +134,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
           cardIds.forEach((id) => logJobOutcome(outcome, id, timeTaken, message));
         });
     },
-    [address, startTime, skipIpJobs],
+    [address, skipIpJobs],
   );
 
   // Decide which jobs are eligible for the current input
@@ -171,6 +173,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
     if (!address || addressType === 'empt' || addressType === 'err') return;
 
     fired.current.clear();
+    startTime.current = Date.now();
     setIpLookupError(undefined);
     if (addressType === 'ipV4' || addressType === 'ipV6') setIpAddress(address);
     else setIpAddress(undefined);
@@ -233,7 +236,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
         cardIds: stuck,
         outcome: 'timed-out',
         error: 'Client-side timeout reached',
-        timeTaken: Date.now() - startTime,
+        timeTaken: Date.now() - startTime.current,
       });
       stuck.forEach((id) => {
         const owner = jobs.find((j) => j.cards.some((c) => c.id === id));
@@ -241,13 +244,14 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
       });
     }, budget);
     return () => clearTimeout(timer);
-  }, [address, addressType, jobs, startTime]);
+  }, [address, addressType, jobs, generation]);
 
   const retry = useCallback(
     (cardId: string) => {
       if (state[cardId]?.state === 'loading') return;
       const job = jobs.find((j) => j.cards.some((c) => c.id === cardId));
       if (!job) return;
+      setGeneration((g) => g + 1);
       runJob(job, ipAddress);
     },
     [jobs, runJob, state, ipAddress],
