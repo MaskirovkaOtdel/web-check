@@ -98,6 +98,22 @@ import { sections } from '@/data/settings';
     // Refill on each open, as the OS or another tab may have changed things since
     form.closest('dialog')?.addEventListener('command', () => fill(form));
 
+    // Fallback for browsers without the Invoker Commands API, where the
+    // commandfor/command attributes do nothing and the trigger stays inert
+    if (!('command' in HTMLButtonElement.prototype)) {
+      const dialog = form.closest('dialog');
+      document
+        .querySelector<HTMLButtonElement>('button[commandfor="settings"]')
+        ?.addEventListener('click', () => {
+          fill(form);
+          dialog?.showModal();
+        });
+      form.querySelector('header button')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog?.close();
+      });
+    }
+
     form.addEventListener('change', ({ target }) => {
       const { name } = target as Field;
       if (!isSetting(name)) return;
