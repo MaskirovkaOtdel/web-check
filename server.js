@@ -134,6 +134,9 @@ const renderPlaceholderPage = async (res, msgId, logs) => {
   res.status(500).send(htmlContent);
 };
 
+// Handlers (or libraries they call) can throw non-Error values; get a message either way
+const errorMessage = (error) => (error instanceof Error ? error.message : String(error));
+
 // Create a single API endpoint to execute all lambda functions
 app.get(API_DIR, async (req, res) => {
   const results = {};
@@ -182,7 +185,7 @@ app.get(API_DIR, async (req, res) => {
       ]);
       results[routeName] = result.body;
     } catch (err) {
-      results[routeName] = { error: err.message };
+      results[routeName] = { error: errorMessage(err) };
     }
   });
 
