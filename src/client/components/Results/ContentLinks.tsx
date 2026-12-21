@@ -2,6 +2,7 @@ import { Card } from 'client/components/Form/Card';
 import Row, { Section } from 'client/components/Form/Row';
 import { getPath } from 'client/utils/result-processor';
 import { formatNumber } from 'client/utils/format';
+import { safeHref } from 'client/utils/safe-href';
 
 const ContentLinksCard = (props: { data: any; title: string; actionButtons: any }): JSX.Element => {
   const internal: string[] = props.data.internal || [];
@@ -14,24 +15,38 @@ const ContentLinksCard = (props: { data: any; title: string; actionButtons: any 
       </Section>
       {internal.length > 0 && (
         <Section title="Internal Links" collapsible>
-          {internal.map((link) => (
-            <Row key={link}>
-              <a href={link} target="_blank" rel="noreferrer">
-                {getPath(link)}
-              </a>
-            </Row>
-          ))}
+          {internal.map((link) => {
+            const href = safeHref(link);
+            return (
+              <Row key={link}>
+                {href ? (
+                  <a href={href} target="_blank" rel="noreferrer">
+                    {getPath(link)}
+                  </a>
+                ) : (
+                  getPath(link)
+                )}
+              </Row>
+            );
+          })}
         </Section>
       )}
       {external.length > 0 && (
         <Section title="External Links" collapsible>
-          {external.map((link) => (
-            <Row key={link}>
-              <a href={link} target="_blank" rel="noreferrer">
-                {link}
-              </a>
-            </Row>
-          ))}
+          {external.map((link) => {
+            const href = safeHref(link);
+            return (
+              <Row key={link}>
+                {href ? (
+                  <a href={href} target="_blank" rel="noreferrer">
+                    {link}
+                  </a>
+                ) : (
+                  link
+                )}
+              </Row>
+            );
+          })}
         </Section>
       )}
     </Card>

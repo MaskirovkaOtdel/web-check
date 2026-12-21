@@ -1,6 +1,7 @@
 import { Card } from 'client/components/Form/Card';
 import Row, { ExpandableRow } from 'client/components/Form/Row';
 import { getPath } from 'client/utils/result-processor';
+import { safeHref } from 'client/utils/safe-href';
 
 // Rows shown when a page is expanded, skipping any the sitemap leaves out
 const details = (page: any) =>
@@ -21,11 +22,14 @@ const SitemapCard = (props: { data: any; title: string; actionButtons: any }): J
       {sitemaps.length > 0 && (
         <p>This site returns a sitemap index, which is a list of sitemaps.</p>
       )}
-      {sitemaps.map((sitemap: any, index: number) => (
-        <Row key={index}>
-          <a href={sitemap.loc[0]}>{getPath(sitemap.loc[0])}</a>
-        </Row>
-      ))}
+      {sitemaps.map((sitemap: any, index: number) => {
+        const href = safeHref(sitemap.loc[0]);
+        return (
+          <Row key={index}>
+            {href ? <a href={href}>{getPath(sitemap.loc[0])}</a> : getPath(sitemap.loc[0])}
+          </Row>
+        );
+      })}
     </Card>
   );
 };

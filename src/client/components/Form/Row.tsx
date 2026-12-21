@@ -6,6 +6,7 @@ import { StatusIcon, type Status } from 'client/components/misc/Icon';
 import Tooltip from 'client/components/misc/Tooltip';
 import CopyButton from 'client/components/misc/CopyButton';
 import { formatDate } from 'client/utils/format';
+import { safeHref } from 'client/utils/safe-href';
 import { termText, type TermId } from '@/data/glossary';
 
 export interface RowProps {
@@ -162,7 +163,8 @@ const hint = ({ reason, term }: RowProps, status: Status) =>
 
 // A value's copy button and text, as a link when given one, then its status icon
 const Value = (props: RowProps) => {
-  const { lbl, val, link, copyText } = props;
+  const { lbl, val, copyText } = props;
+  const link = safeHref(props.link);
   const status = props.status || (typeof val === 'boolean' ? (val ? 'pass' : 'error') : undefined);
   const text = valueText(props);
   return (
