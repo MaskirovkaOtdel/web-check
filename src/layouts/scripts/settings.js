@@ -1,4 +1,5 @@
 (() => {
+  const textSizes = ['small', 'default', 'large', 'larger'];
   const osMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const osContrast = matchMedia('(prefers-contrast: more)');
 
@@ -13,7 +14,8 @@
   // Puts settings on <html> before first paint, for our styles and scripts to use
   const apply = (doc = document) => {
     const { dataset } = doc.documentElement;
-    dataset.textSize = read('textSize') ?? 'default';
+    const textSize = read('textSize');
+    dataset.textSize = textSizes.includes(textSize) ? textSize : 'default';
     dataset.motion = read('reducedMotion') || osMotion.matches ? 'reduce' : 'full';
     dataset.contrast = read('highContrast') || osContrast.matches ? 'more' : 'normal';
 
