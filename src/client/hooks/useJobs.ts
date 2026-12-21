@@ -64,6 +64,9 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
   const startTime = useRef(Date.now()).current;
   const controllers = useRef<Record<string, AbortController>>({});
   const fired = useRef<Set<string>>(new Set());
+  // The address the stored ipAddress was resolved for; guards the IP effect
+  // against firing with the previous scan's IP after the address changes
+  const ipOwner = useRef<string | undefined>(undefined);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -98,6 +101,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
           const timeTaken = Date.now() - startTime;
           if (job.id === 'get-ip') {
             if (typeof raw === 'string') {
+              ipOwner.current = address;
               setIpAddress(raw);
               return;
             }
@@ -172,8 +176,13 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
 
     fired.current.clear();
     setIpLookupError(undefined);
-    if (addressType === 'ipV4' || addressType === 'ipV6') setIpAddress(address);
-    else setIpAddress(undefined);
+    if (addressType === 'ipV4' || addressType === 'ipV6') {
+      ipOwner.current = address;
+      setIpAddress(address);
+    } else {
+      ipOwner.current = undefined;
+      setIpAddress(undefined);
+    }
 
     jobs.forEach((job) => {
       if (!eligible(job)) {
@@ -192,7 +201,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
 
   // Fire IP-dependent jobs the moment we have an IP, but only once each
   useEffect(() => {
-    if (!ipAddress) return;
+    if (!ipAddress || ipOwner.current !== address) return;
     jobs.forEach((job) => {
       if (!job.needsIp || fired.current.has(job.id)) return;
       if (!eligible(job)) {
@@ -201,7 +210,7 @@ const useJobs = (address: string, addressType: AddressType, jobs: JobSpec[]) => 
       }
       runJob(job, ipAddress);
     });
-  }, [ipAddress, jobs, runJob, skipJob, eligible, skipReason]);
+  }, [ipAddress, address, jobs, runJob, skipJob, eligible, skipReason]);
 
   // Promote any card whose fallback resolves after the primary failed
   useEffect(() => {
