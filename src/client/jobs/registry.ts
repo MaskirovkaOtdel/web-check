@@ -90,7 +90,14 @@ const retrying = (
   return async (ctx: JobContext) => {
     let last: any;
     for (let i = 0; i < attempts; i++) {
-      last = await fetchOnce(ctx);
+      try {
+        last = await fetchOnce(ctx);
+      } catch (err: any) {
+        // A thrown error (network failure, abort, ...) is retryable too;
+        // normalise it to the structured error shape shouldRetry understands
+        if (err?.name === 'AbortError') throw err;
+        last = { error: err?.message || 'Unknown error' };
+      }
       if (!shouldRetry(last)) return last;
       if (i < attempts - 1) await sleep(delay, ctx.signal);
     }
