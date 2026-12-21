@@ -11,14 +11,16 @@ const isIpV4 = (value: string): boolean => {
 const isIPv6 = (value: string): boolean => {
   const parts = value.split(':');
   if (parts.length < 2 || parts.length > 8) return false;
-  if ((parts[0] !== '' || parts[1] !== '') && !parts[0].match(/^[\da-f]{1,4}/i)) return false;
+  // Without a '::' compression, only the full 8-group form is a valid address
+  if (parts.length !== 8 && !value.includes('::')) return false;
+  if ((parts[0] !== '' || parts[1] !== '') && !parts[0].match(/^[\da-f]{1,4}$/i)) return false;
   let empties = 0;
   for (let i = 1; i < parts.length; i++) {
     if (parts[i] === '') {
       if (++empties > 1) return false;
       continue;
     }
-    if (!parts[i].match(/^[\da-f]{1,4}/i)) return false;
+    if (!parts[i].match(/^[\da-f]{1,4}$/i)) return false;
   }
   return true;
 };
