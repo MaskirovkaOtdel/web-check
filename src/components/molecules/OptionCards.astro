@@ -33,7 +33,7 @@ const { cards, numbered = false } = Astro.props;
       {card.command && (
         <div class="shaddow docker-command">
           <code>{card.command}</code>
-          <button>
+          <button type="button" class="copy-command" title="Copy command" aria-label="Copy command">
             <Icon name="copy" size={0.8} />
           </button>
         </div>
@@ -41,6 +41,27 @@ const { cards, numbered = false } = Astro.props;
     </div>
   ))}
 </div>
+
+<script>
+  // Copy the card's command to the clipboard, with a brief highlight as feedback
+  const copyCommand = async (button: HTMLButtonElement) => {
+    const code = button.closest('.docker-command')?.querySelector('code');
+    if (!code?.textContent) return;
+    try {
+      await navigator.clipboard.writeText(code.textContent.trim());
+      button.classList.add('copied');
+      setTimeout(() => button.classList.remove('copied'), 1500);
+    } catch {}
+  };
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('.copy-command').forEach((button) => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', () => copyCommand(button));
+    });
+  });
+</script>
 
 <style lang="scss">
   @use '@styles/global.scss' as *;
@@ -84,6 +105,11 @@ const { cards, numbered = false } = Astro.props;
           top: 0.5rem;
           z-index: 2;
           opacity: 0.5;
+          cursor: pointer;
+          &.copied {
+            opacity: 1;
+            color: var(--primary);
+          }
         }
         code {
           background-color: var(--background);
