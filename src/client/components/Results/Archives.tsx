@@ -13,7 +13,7 @@ const ArchivesCard = (props: { data: any; title: string; actionButtons: any }): 
       <Row lbl="Avg Size" val={`${formatNumber(data.averagePageSize)} bytes`} />
       <Row
         lbl="Avg Days between Archives"
-        val={formatNumber(data.scanFrequency.daysBetweenScans)}
+        val={formatNumber(data.scanFrequency?.daysBetweenScans)}
       />
 
       <Note>

@@ -44,13 +44,12 @@ const LighthouseCard = (props: { data: any; title: string; actionButtons: any })
   return (
     <Card heading={props.title} actionButtons={props.actionButtons}>
       {Object.keys(categories).map((key: string, index: number) => {
-        const scoreIds = categories[key].auditRefs.map((ref: { id: string }) => ref.id);
-        const scoreList = scoreIds.map((id: string) => {
-          return {
-            lbl: audits[id].title,
-            title: audits[id].description,
-            ...auditValue(audits[id]),
-          };
+        const scoreIds = (categories[key].auditRefs || []).map((ref: { id: string }) => ref.id);
+        const scoreList = scoreIds.flatMap((id: string) => {
+          const audit = audits[id];
+          return audit
+            ? [{ lbl: audit.title, title: audit.description, ...auditValue(audit) }]
+            : [];
         });
         return (
           <ExpandableRow

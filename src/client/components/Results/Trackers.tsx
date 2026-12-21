@@ -17,7 +17,7 @@ const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const details = (tracker: any) =>
   [
     { lbl: 'Requests', val: String(tracker.requests) },
-    ...tracker.hosts.map((host: string) => ({ lbl: 'Host', val: host })),
+    ...(tracker.hosts || []).map((host: string) => ({ lbl: 'Host', val: host })),
     { lbl: 'Based In', val: tracker.country && regions.of(tracker.country) },
     {
       lbl: 'Privacy Policy',

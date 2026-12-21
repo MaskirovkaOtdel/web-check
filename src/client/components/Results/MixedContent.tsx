@@ -5,7 +5,7 @@ import { integrityFindings, mixedFindings } from 'client/analysis/rules/mixed-co
 
 // Sum up the mixed content, noting when the page's CSP upgrades it to https
 const mixedSummary = (d: any, count: number): RowProps => {
-  if (!d.url.startsWith('https:')) return { val: 'N/A, page is HTTP' };
+  if (!d.url?.startsWith('https:')) return { val: 'N/A, page is HTTP' };
   const result = fromFindings(mixedFindings(d));
   if (!count) return { val: 'None', ...result };
   return {
@@ -18,7 +18,7 @@ const MixedContentCard = (props: { data: any; title: string; actionButtons: any 
   const { url, upgradeInsecureRequests, integrityPolicy, thirdPartyScripts } = props.data;
   const { active = [], passive = [], forms = [], missingCrossorigin = [] } = props.data;
   const { versioned = [], unversioned = [] } = props.data.missingIntegrity || {};
-  const https = url.startsWith('https:');
+  const https = url?.startsWith('https:');
   const mixed = active.length + passive.length + forms.length;
   const summary = mixedSummary(props.data, mixed);
   const unhashed = versioned.length + unversioned.length;

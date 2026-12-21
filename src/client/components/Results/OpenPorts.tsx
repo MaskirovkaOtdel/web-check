@@ -41,7 +41,7 @@ const OpenPortsCard = (props: { data: any; title: string; actionButtons: any }):
   const portData = props.data;
   return (
     <Card heading={props.title} actionButtons={props.actionButtons}>
-      {portData.openPorts.map((port: number) => {
+      {(portData.openPorts || []).map((port: number) => {
         const [severity, risk] = RISKY[port] || [];
         return (
           <Row
@@ -57,7 +57,7 @@ const OpenPortsCard = (props: { data: any; title: string; actionButtons: any }):
       <Note>
         Unable to establish connections to:
         <br />
-        {portData.failedPorts.join(', ')}
+        {(portData.failedPorts || []).join(', ')}
       </Note>
     </Card>
   );

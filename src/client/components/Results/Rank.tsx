@@ -16,8 +16,10 @@ const cardStyles = `
 `;
 
 const makeRankStats = (data: { date: string; rank: number }[]) => {
-  const average = Math.round(data.reduce((acc, cur) => acc + cur.rank, 0) / data.length);
-  const today = data[0].rank;
+  const average = data.length
+    ? Math.round(data.reduce((acc, cur) => acc + cur.rank, 0) / data.length)
+    : 0;
+  const today = data[0]?.rank;
   const yesterday = data[1]?.rank;
   const percentageChange = yesterday ? ((today - yesterday) / yesterday) * 100 : null;
   return {
@@ -69,7 +71,7 @@ const RankCard = (props: { data: any; title: string; actionButtons: any }): JSX.
   const chartData = makeChartData(data);
   return (
     <Card heading={props.title} actionButtons={props.actionButtons} styles={cardStyles}>
-      <div className="rank-average">{formatNumber(data[0].rank)}</div>
+      <div className="rank-average">{formatNumber(data[0]?.rank)}</div>
       {percentageChange != null && (
         <Row
           lbl="Change since Yesterday"

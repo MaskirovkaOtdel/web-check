@@ -4,7 +4,9 @@ import { getPath } from 'client/utils/result-processor';
 import { formatNumber } from 'client/utils/format';
 
 const convertToDate = (dateString: string): string => {
+  if (!dateString) return dateString;
   const [date, time] = dateString.split(' ');
+  if (!date || !time) return dateString;
   const [year, month, day] = date.split('-').map(Number);
   const [hour, minute, second] = time.split(':').map(Number);
   const dateObject = new Date(Date.UTC(year, month - 1, day, hour, minute, second));

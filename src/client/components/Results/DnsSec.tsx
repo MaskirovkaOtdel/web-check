@@ -137,7 +137,7 @@ const DnsSecCard = (props: { data: any; title: string; actionButtons: any }): JS
   return (
     <Card heading={props.title} actionButtons={props.actionButtons}>
       {Object.entries(PRESENT).map(([key, [label, term]]) => {
-        const record = dnsSec[key];
+        const record = dnsSec[key] || {};
         return (
           <Section key={key} title={key}>
             {record.isFound && record.answer && (
